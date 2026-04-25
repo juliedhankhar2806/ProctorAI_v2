@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ProctorAI — Exam Report</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Space+Mono&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:      #050a12; --surface: #0c1524; --border:  #1a2f4a;
+      --accent:  #00c8ff; --accent2: #0066ff; --green:   #00ff88;
+      --danger:  #ff3b5c; --warn:    #ffaa00; --text:    #d4e8ff; --muted:   #4a6a8a;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: 'Space Mono', monospace; font-size: 0.8rem; min-height: 100vh; }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-thumb { background: var(--border); }
+
+    header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 2rem; height: 56px; display: flex; align-items: center; justify-content: space-between; }
+    .logo-text { font-family: 'Rajdhani', sans-serif; font-size: 1.3rem; font-weight: 700; color: var(--accent); letter-spacing: 2px; }
+    .logo-text span { color: var(--text); }
+    .header-right { display: flex; gap: 1rem; align-items: center; }
+    .btn-sm { padding: 6px 14px; border: 1px solid var(--border); background: transparent; color: var(--muted); font-family: 'Space Mono', monospace; font-size: 0.65rem; letter-spacing: 1px; cursor: pointer; border-radius: 3px; text-decoration: none; transition: all 0.2s; }
+    .btn-sm:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-sm.primary { background: linear-gradient(135deg, var(--accent2), var(--accent)); color: #050a12; border: none; font-weight: 700; }
+    .btn-sm.primary:hover { opacity: 0.85; color: #050a12; }
+    .container { max-width: 960px; margin: 0 auto; padding: 2rem; }
+    .report-header { background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--accent); padding: 2rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: flex-start; }
+    .report-title { font-family: 'Rajdhani', sans-serif; font-size: 2rem; font-weight: 700; color: var(--accent); letter-spacing: 3px; text-transform: uppercase; }
+    .report-meta { color: var(--muted); font-size: 0.7rem; line-height: 2; }
+    .report-meta span { color: var(--text); }
+    .report-id { font-family: 'Rajdhani', sans-serif; font-size: 1rem; color: var(--muted); letter-spacing: 2px; }
+    .summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+    .summary-card { background: var(--surface); border: 1px solid var(--border); padding: 1.2rem; }
+    .summary-label { font-size: 0.55rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 0.5rem; }
+    .summary-value { font-family: 'Rajdhani', sans-serif; font-size: 2.2rem; font-weight: 700; color: var(--accent); line-height: 1; }
+    .summary-value.red   { color: var(--danger); }
+    .summary-value.amber { color: var(--warn); }
+    .summary-sub { font-size: 0.6rem; color: var(--muted); margin-top: 0.3rem; }
+    .verdict { text-align: center; padding: 1.5rem; background: rgba(255,59,92,0.06); border: 1px solid rgba(255,59,92,0.2); margin-bottom: 1.5rem; }
+    .verdict-label { font-family: 'Rajdhani', sans-serif; font-size: 0.75rem; letter-spacing: 3px; color: var(--muted); text-transform: uppercase; margin-bottom: 0.3rem; }
+    .verdict-value { font-family: 'Rajdhani', sans-serif; font-size: 1.8rem; font-weight: 700; letter-spacing: 3px; }
+    .severity-banner { padding: 1rem 1.5rem; border: 1px solid; border-radius: 4px; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 1rem; }
+    .severity-banner.high { background: rgba(255,59,92,0.08); border-color: rgba(255,59,92,0.3); }
+    .severity-banner.medium { background: rgba(255,170,0,0.08); border-color: rgba(255,170,0,0.3); }
+    .severity-banner.low { background: rgba(0,255,136,0.08); border-color: rgba(0,255,136,0.3); }
+    .sev-label { font-family: 'Rajdhani', sans-serif; font-size: 1rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+    .severity-banner.high .sev-label { color: var(--danger); }
+    .severity-banner.medium .sev-label { color: var(--warn); }
+    .severity-banner.low .sev-label { color: var(--green); }
+    .sev-text { font-size: 0.72rem; color: var(--muted); }
+    .table-section { margin-bottom: 2rem; }
+    .section-title { font-family: 'Rajdhani', sans-serif; font-size: 0.9rem; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 0.75rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; font-size: 0.55rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--border); background: var(--surface); }
+    td { padding: 0.6rem 0.8rem; border-bottom: 1px solid rgba(26,47,74,0.5); font-size: 0.75rem; }
+    tr:hover td { background: rgba(0,200,255,0.02); }
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 2px; font-size: 0.6rem; letter-spacing: 1px; font-weight: 600; text-transform: uppercase; }
+    .tag-phone { background: rgba(255,59,92,0.15); color: var(--danger); border: 1px solid rgba(255,59,92,0.3); }
+    .tag-face  { background: rgba(255,170,0,0.12); color: var(--warn);   border: 1px solid rgba(255,170,0,0.3); }
+    .tag-head  { background: rgba(0,200,255,0.1);  color: var(--accent); border: 1px solid rgba(0,200,255,0.25); }
+    .conf-bar { display: flex; align-items: center; gap: 6px; }
+    .conf-track { width: 60px; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+    .conf-fill { height: 100%; border-radius: 2px; background: var(--accent); }
+    .report-footer { border-top: 1px solid var(--border); padding-top: 1rem; color: var(--muted); font-size: 0.65rem; display: flex; justify-content: space-between; }
+    @media print { header { display: none; } .btn-sm { display: none; } body { background: #fff; color: #000; } }
+  </style>
+</head>
+<body>
+<header>
+  <div class="logo-text">PROCTOR<span>AI</span></div>
+  <div class="header-right">
+    <a class="btn-sm" href="/dashboard">← Dashboard</a>
+    <button class="btn-sm primary" onclick="window.print()">🖨 Print Report</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="report-header">
+    <div>
+      <div class="report-title">Exam Integrity Report</div>
+      <div class="report-meta" style="margin-top:0.5rem;">
+        Generated: <span id="r-generated">—</span><br>
+        Proctor: <span id="r-user">—</span><br>
+        System: <span>ProctorAI v1.0 — Browser Mode</span>
+      </div>
+    </div>
+    <div class="report-id" id="r-id">RPT-…</div>
+  </div>
+
+  <div class="summary-grid">
+    <div class="summary-card"><div class="summary-label">Total Violations</div><div class="summary-value red" id="r-total">0</div><div class="summary-sub">Detected incidents</div></div>
+    <div class="summary-card"><div class="summary-label">Phone Detections</div><div class="summary-value red" id="r-phone">0</div><div class="summary-sub">Mobile device alerts</div></div>
+    <div class="summary-card"><div class="summary-label">Face Alerts</div><div class="summary-value amber" id="r-face">0</div><div class="summary-sub">Absence / multiple faces</div></div>
+    <div class="summary-card"><div class="summary-label">Head Turns</div><div class="summary-value" id="r-head">0</div><div class="summary-sub">Suspicious movements</div></div>
+  </div>
+
+  <div class="verdict">
+    <div class="verdict-label">Overall Verdict</div>
+    <div class="verdict-value" id="r-verdict">—</div>
+  </div>
+
+  <div class="severity-banner" id="r-banner">
+    <span style="font-size:1.5rem">⚠</span>
+    <div>
+      <div class="sev-label" id="r-risk">Risk Level: —</div>
+      <div class="sev-text" id="r-risk-text">—</div>
+    </div>
+  </div>
+
+  <div class="table-section">
+    <div class="section-title">Complete Violation Log</div>
+    <table>
+      <thead><tr><th>#</th><th>Violation Type</th><th>Details</th><th>Confidence</th><th>Timestamp</th></tr></thead>
+      <tbody id="r-tbody">
+        <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:2rem;">No violations recorded.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="report-footer">
+    <span>ProctorAI — Automated Exam Surveillance System</span>
+    <span id="r-footer-right">—</span>
+  </div>
+</div>
+
+<script>
+// ── Helpers ────────────────────────────────────────────
+function tagLabel(type) {
+  if (type.includes('Phone')) return 'tag-phone';
+  if (type.includes('Face'))  return 'tag-face';
+  if (type.includes('Head'))  return 'tag-head';
+  return '';
+}
+
+function renderReport(alerts, stats) {
+  const now    = new Date();
+  const genStr = now.toLocaleString('en-IN');
+  const rptId  = 'RPT-' + now.toISOString().replace(/[-:T.Z]/g,'').slice(0,14);
+  const user   = '{{ user }}';
+
+  // Header info
+  document.getElementById('r-generated').textContent      = genStr;
+  document.getElementById('r-user').textContent           = user;
+  document.getElementById('r-id').textContent             = rptId;
+  document.getElementById('r-footer-right').textContent   = `Generated by: ${user} · ${genStr}`;
+
+  // Summary counts
+  document.getElementById('r-total').textContent = stats.total;
+  document.getElementById('r-phone').textContent = stats.phone;
+  document.getElementById('r-face').textContent  = stats.face;
+  document.getElementById('r-head').textContent  = stats.head;
+
+  // Verdict
+  const v = document.getElementById('r-verdict');
+  if (stats.total === 0)      { v.textContent = '✅ CLEAN';                    v.style.color = 'var(--green)';  }
+  else if (stats.total < 3)   { v.textContent = '⚠ SUSPICIOUS';               v.style.color = 'var(--warn)';   }
+  else                        { v.textContent = '🚫 HIGH RISK — REVIEW REQUIRED'; v.style.color = 'var(--danger)'; }
+
+  // Severity banner
+  const banner  = document.getElementById('r-banner');
+  const risk    = document.getElementById('r-risk');
+  const riskTxt = document.getElementById('r-risk-text');
+  if (stats.total === 0) {
+    banner.className    = 'severity-banner low';
+    risk.textContent    = 'Risk Level: Low';
+    riskTxt.textContent = 'No violations recorded. Exam appears clean.';
+  } else if (stats.total < 3) {
+    banner.className    = 'severity-banner medium';
+    risk.textContent    = 'Risk Level: Medium';
+    riskTxt.textContent = `${stats.total} violation(s) recorded. Manual review recommended.`;
+  } else {
+    banner.className    = 'severity-banner high';
+    risk.textContent    = 'Risk Level: High';
+    riskTxt.textContent = `${stats.total} violation(s) recorded.${stats.phone > 0 ? ' Phone detection is a critical violation.' : ''}`;
+  }
+
+  // Violation table
+  const tbody = document.getElementById('r-tbody');
+  if (!alerts || alerts.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:2rem;">No violations recorded.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = [...alerts].map(a => `
+    <tr>
+      <td style="color:var(--muted)">${a.id}</td>
+      <td><span class="tag ${tagLabel(a.type)}">${a.type}</span></td>
+      <td style="color:var(--muted)">${a.details || '—'}</td>
+      <td>${a.confidence != null ? `
+        <div class="conf-bar">
+          <div class="conf-track">
+            <div class="conf-fill" style="width:${(a.confidence*100).toFixed(0)}%"></div>
+          </div>
+          ${(a.confidence*100).toFixed(0)}%
+        </div>` : '—'}</td>
+      <td style="color:var(--muted)">${a.timestamp}</td>
+    </tr>`).join('');
+}
+
+// ── Fetch from Flask API and render ────────────────────
+async function loadReportData() {
+  try {
+    const [alertsRes, statsRes] = await Promise.all([
+      fetch('/api/alerts'),
+      fetch('/api/stats')
+    ]);
+    const alerts = await alertsRes.json();
+    const stats  = await statsRes.json();
+    renderReport(alerts, stats);
+  } catch(e) {
+    console.error('Failed to load report data:', e);
+    document.getElementById('r-tbody').innerHTML =
+      '<tr><td colspan="5" style="color:var(--danger);text-align:center;padding:2rem;">⚠ Failed to load data. Is the server running?</td></tr>';
+  }
+}
+
+loadReportData();
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+venv/
+__pycache__/
+*.pyc
+yolov8n.pt
+yolov8n.pt.1
+.vscode/
+
